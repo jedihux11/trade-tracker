@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Personal Trading Journal</title>
+
+  <!-- Fonts & icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root{
+      --bg-1: #06060a;
+      --bg-2: #0f1020;
+      --muted: #9aa4c0;
+      --neon-purple: #8a5cff;
+      --neon-green: #00f59d;
+      --neon-red: #ff4d6d;
+      --neon-cyan: #00d4ff;
+      --card-shadow: 0 10px 40px rgba(138,92,255,0.08);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(1200px 400px at 10% 10%, rgba(138,92,255,0.06), transparent),
+                  linear-gradient(135deg,var(--bg-1), var(--bg-2));
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      display:flex;justify-content:center;padding:26px;
+    }
+
+    /* IMPORTANT: hidden class - fixes the "not hiding" bug */
+    .hidden { display: none !important; }
+
+    .wrap{width:100%;max-width:1100px}
+
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--neon-purple),var(--neon-green));display:flex;align-items:center;justify-content:center;box-shadow:var(--card-shadow)}
+    .brand h1{font-weight:700;font-size:20px}
+    .brand p{color:var(--muted);font-size:13px}
+
+    .actions{display:flex;gap:10px;align-items:center}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.05);color:var(--muted);padding:8px 12px;border-radius:10px;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--neon-purple),var(--neon-green));color:#061021;border:none;font-weight:700}
+
+    /* setup */
+    .setup-container{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:22px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 8px 30px rgba(2,6,23,0.6);margin-bottom:18px}
+    .setup-container h2{font-size:18px;margin-bottom:10px}
+    .form-group{margin-bottom:12px}
+    label{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-bottom:6px}
+    input, select{
+      width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);
+      background:#141424;color:#e6eef8;
+    }
+
+    /* stats */
+    .stats-container{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;margin-bottom:18px}
+    .stat-box{flex:1;min-width:150px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:var(--card-shadow);text-align:center}
+    .stat-box h3{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .stat-box .value{font-size:20px;font-weight:800}
+
+    /* month selector */
+    .month-selector{display:flex;gap:10px;margin-bottom:12px}
+    .month-btn{padding:10px 16px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--muted);cursor:pointer}
+    .month-btn.active{background:linear-gradient(90deg,var(--neon-purple),var(--neon-green));color:#061021;font-weight:700}
+
+    /* calendar – enlarged boxes (2x size) */
+    .month-container{max-width:1000px}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:16px;max-width:1000px;margin-top:40px}
+    .day-box{background:rgba(255,255,255,0.02);border-radius:12px;padding:20px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s}
+    .day-box:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(138,92,255,0.12)}
+
+    .day-number{font-weight:700;font-size:18px;margin-bottom:8px}
+    .day-pair{font-size:14px;color:var(--muted);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
+    .day-pl{font-weight:700;font-size:15px}
+
+    /* neon states */
+    .day-box.win{background:linear-gradient(180deg, rgba(0,245,157,0.06), rgba(0,245,157,0.03));box-shadow:0 6px 18px rgba(0,245,157,0.12)}
+    .day-box.loss{background:linear-gradient(180deg, rgba(255,77,109,0.06), rgba(255,77,109,0.03));box-shadow:0 6px 18px rgba(255,77,109,0.12)}
+    .day-box.breakeven{background:linear-gradient(180deg, rgba(0,212,255,0.06), rgba(0,212,255,0.03));box-shadow:0 6px 18px rgba(0,212,255,0.12)}
+
+    /* hover outline */
+    .day-box:hover{outline:2px solid rgba(138,92,255,0.12)}
+
+    /* modal */
+    .modal{display:none;position:fixed;inset:0;background:linear-gradient(rgba(2,6,23,0.6),rgba(2,6,23,0.7));backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;z-index:99}
+    .day-modal{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;max-width:520px;width:100%;box-shadow:var(--card-shadow);position:relative}
+    .close-btn{position:absolute;right:18px;top:14px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+    .trade-info{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.03)}
+
+    @media (max-width:900px){
+      .calendar{max-width:100%;grid-template-columns:repeat(7,1fr)}
+      .month-container{max-width:100%}
+    }
+    @media (max-width:600px){
+      .calendar{grid-template-columns:repeat(4,1fr)}
+      .day-number{font-size:16px}
+      .day-pl{font-size:13px}
+      .day-box{padding:14px;min-height:96px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"><i class="fas fa-chart-line"></i></div>
+        <div>
+          <h1>Trading Journal</h1>
+          <p>Track your trades — clean, fast</p>
+        </div>
+      </div>
+      <div class="actions">
+        <!-- Reset replaces Help; Reset will restore the setup (no reload) -->
+        <button class="btn" id="reset-journal">Reset</button>
+      </div>
+    </header>
+
+    <!-- Setup (visible by default when no saved setup) -->
+    <div class="setup-container" id="setup-container">
+      <h2>Setup Your Journal</h2>
+      <div class="form-group">
+        <label for="account-type">Account Type</label>
+        <select id="account-type">
+          <option value="funded">Funded Account</option>
+          <option value="real">Real Account</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="account-size">Account Size ($)</label>
+        <input type="number" id="account-size" placeholder="Enter your capital" min="0" step="0.01">
+      </div>
+
+      <div class="form-group">
+        <label for="tracking-period">Tracking Period (months)</label>
+        <input type="number" id="tracking-period" value="3" min="1" max="12">
+      </div>
+
+      <button id="save-setup" class="btn primary">Start Journal</button>
+    </div>
+
+    <!-- Journal Interface (hidden until setup saved) -->
+    <div id="journal-interface" class="hidden">
+      <div class="stats-container">
+        <div class="stat-box">
+          <h3>Account Size</h3>
+          <div class="value" id="stat-account-size">$0</div>
+        </div>
+        <div class="stat-box">
+          <h3>Total Profit</h3>
+          <div class="value" id="stat-total-profit">$0.00</div>
+        </div>
+        <div class="stat-box">
+          <h3>Win Rate</h3>
+          <div class="value" id="stat-win-rate">0%</div>
+        </div>
+        <div class="stat-box">
+          <h3>Balance After Trades</h3>
+          <div class="value" id="stat-balance">$0.00</div>
+        </div>
+      </div>
+
+      <div class="month-selector" id="month-selector">
+        <button class="month-btn active" data-month="0">September</button>
+        <button class="month-btn" data-month="1">October</button>
+        <button class="month-btn" data-month="2">November</button>
+      </div>
+
+      <div class="month-container">
+        <h2 id="current-month">September</h2>
+        <div class="calendar" id="calendar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day modal -->
+  <div class="modal" id="day-modal">
+    <div class="day-modal">
+      <button class="close-btn" id="close-modal">&times;</button>
+      <h2 id="modal-date">September 1</h2>
+
+      <div class="form-group">
+        <label for="trade-pair">Asset / Pair</label>
+        <input id="trade-pair" list="pair-list" placeholder="e.g. EUR/USD or type custom" />
+        <datalist id="pair-list">
+          <option value="EUR/USD">
+          <option value="GBP/USD">
+          <option value="XAU/USD">
+          <option value="XAG/USD">
+          <option value="DXY">
+        </datalist>
+      </div>
+
+      <div class="form-group">
+        <label for="risk-reward">Risk to Reward Ratio</label>
+        <input type="text" id="risk-reward" placeholder="e.g., 1:2">
+      </div>
+
+      <div class="form-group">
+        <label for="trade-result">Trade Result</label>
+        <select id="trade-result" style="background:#141424;color:#e6eef8">
+          <option value="win">Win</option>
+          <option value="loss">Loss</option>
+          <option value="breakeven">Breakeven</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="profit-loss">Profit/Loss Amount ($)</label>
+        <input type="number" id="profit-loss" placeholder="Enter amount (positive number)">
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button id="save-trade" class="btn primary">Save Trade</button>
+        <button id="delete-trade" class="btn">Delete</button>
+      </div>
+
+      <div class="trade-info" id="trade-info"></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // elements
+      const setupContainer = document.getElementById('setup-container');
+      const journalInterface = document.getElementById('journal-interface');
+      const saveSetupBtn = document.getElementById('save-setup');
+      const resetBtn = document.getElementById('reset-journal');
+
+      const accountType = document.getElementById('account-type');
+      const accountSize = document.getElementById('account-size');
+      const trackingPeriod = document.getElementById('tracking-period');
+
+      const statAccountSize = document.getElementById('stat-account-size');
+      const statTotalProfit = document.getElementById('stat-total-profit');
+      const statWinRate = document.getElementById('stat-win-rate');
+      const statBalance = document.getElementById('stat-balance');
+
+      const monthBtns = document.querySelectorAll('.month-btn');
+      const calendar = document.getElementById('calendar');
+      const currentMonthEl = document.getElementById('current-month');
+
+      const dayModal = document.getElementById('day-modal');
+      const closeModalBtn = document.getElementById('close-modal');
+      const inputPair = document.getElementById('trade-pair');
+      const inputRR = document.getElementById('risk-reward');
+      const inputResult = document.getElementById('trade-result');
+      const inputPL = document.getElementById('profit-loss');
+      const saveTradeBtn = document.getElementById('save-trade');
+      const deleteTradeBtn = document.getElementById('delete-trade');
+      const tradeInfo = document.getElementById('trade-info');
+
+      // state
+      let currentMonth = 0;
+      let currentDay = null;
+      let journalData = { setup: null, trades: {} };
+      const months = ['September','October','November'];
+      const daysInMonth = [30,31,30];
+
+      // initialize
+      function init(){
+        const saved = localStorage.getItem('tradingJournal');
+        if(saved){
+          try { journalData = JSON.parse(saved); } catch(e){ journalData = {setup:null,trades:{}}; }
+        }
+
+        if(journalData.setup){
+          // if setup exists — show journal and hide setup (persisted behavior)
+          setupContainer.classList.add('hidden');
+          journalInterface.classList.remove('hidden');
+          // populate stats and calendar
+          renderCalendar(currentMonth);
+          updateStats();
+        } else {
+          // show setup, hide journal
+          setupContainer.classList.remove('hidden');
+          journalInterface.classList.add('hidden');
+        }
+      }
+
+      // save setup (hide setup after save)
+      saveSetupBtn.addEventListener('click', () => {
+        const acct = Number(accountSize.value);
+        if(!acct || acct < 0){ alert('Enter a valid account size'); return; }
+
+        journalData.setup = {
+          accountType: accountType.value,
+          accountSize: acct,
+          trackingPeriod: Number(trackingPeriod.value) || 3
+        };
+
+        localStorage.setItem('tradingJournal', JSON.stringify(journalData));
+
+        // hide setup and show journal (persisted in localStorage)
+        setupContainer.classList.add('hidden');
+        journalInterface.classList.remove('hidden');
+
+        // render UI
+        renderCalendar(currentMonth);
+        updateStats();
+      });
+
+      // reset: clear stored data and show setup again (no reload)
+      resetBtn.addEventListener('click', () => {
+        if(!confirm('Reset journal? This will clear saved trades and setup.')) return;
+        localStorage.removeItem('tradingJournal');
+        journalData = { setup: null, trades: {} };
+
+        // clear inputs
+        accountSize.value = '';
+        accountType.value = 'funded';
+        trackingPeriod.value = 3;
+
+        // switch view
+        setupContainer.classList.remove('hidden');
+        journalInterface.classList.add('hidden');
+
+        // clear calendar/stats
+        calendar.innerHTML = '';
+        statAccountSize.textContent = '$0';
+        statTotalProfit.textContent = '$0.00';
+        statWinRate.textContent = '0%';
+        statBalance.textContent = '$0.00';
+      });
+
+      // month buttons
+      monthBtns.forEach(btn => {
+        btn.addEventListener('click', function(){
+          monthBtns.forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          currentMonth = parseInt(this.dataset.month, 10);
+          renderCalendar(currentMonth);
+        });
+      });
+
+      // render calendar
+      function renderCalendar(monthIndex){
+        currentMonthEl.textContent = months[monthIndex];
+        calendar.innerHTML = '';
+        const days = daysInMonth[monthIndex];
+        for(let d=1; d<=days; d++){
+          const key = `${monthIndex}-${d}`;
+          const trade = journalData.trades[key];
+
+          const box = document.createElement('div');
+          box.className = 'day-box';
+          box.dataset.day = d;
+          box.dataset.month = monthIndex;
+
+          const num = document.createElement('div'); num.className='day-number'; num.textContent = d;
+          const pairDiv = document.createElement('div'); pairDiv.className='day-pair';
+          const plDiv = document.createElement('div'); plDiv.className='day-pl';
+
+          if(trade){
+            // color by result using classes so CSS remains consistent
+            box.classList.add(trade.result === 'win' ? 'win' : trade.result === 'loss' ? 'loss' : 'breakeven');
+            pairDiv.textContent = trade.pair || '—';
+            const displayPL = Math.abs(trade.profitLoss).toFixed(2);
+            plDiv.textContent = `${trade.profitLoss < 0 ? '-' : '+'}${displayPL}$`;
+          } else {
+            pairDiv.textContent = 'No trade';
+            plDiv.textContent = '';
+          }
+
+          box.appendChild(num);
+          box.appendChild(pairDiv);
+          box.appendChild(plDiv);
+
+          box.addEventListener('click', () => openDayModal(monthIndex, d));
+          calendar.appendChild(box);
+        }
+        updateStats();
+      }
+
+      // open modal for a day
+      function openDayModal(month, day){
+        currentDay = { month, day };
+        const key = `${month}-${day}`;
+        const trade = journalData.trades[key];
+
+        document.getElementById('modal-date').textContent = `${months[month]} ${day}`;
+
+        if(trade){
+          inputPair.value = trade.pair || '';
+          inputRR.value = trade.riskReward || '';
+          inputResult.value = trade.result || 'win';
+          inputPL.value = Math.abs(trade.profitLoss || 0);
+          showTradeInfo(trade);
+        } else {
+          inputPair.value = '';
+          inputRR.value = '';
+          inputResult.value = 'win';
+          inputPL.value = '';
+          tradeInfo.innerHTML = '';
+        }
+
+        dayModal.style.display = 'flex';
+      }
+
+      closeModalBtn.addEventListener('click', () => { dayModal.style.display = 'none'; });
+
+      // save trade
+      saveTradeBtn.addEventListener('click', () => {
+        const pair = inputPair.value.trim();
+        const rr = inputRR.value.trim();
+        const result = inputResult.value;
+        let pl = parseFloat(inputPL.value);
+
+        if(!pair){ alert('Enter asset or pair'); return; }
+        if(isNaN(pl)){ alert('Enter a numeric P/L'); return; }
+
+        if(result === 'loss') pl = -Math.abs(pl);
+        if(result === 'breakeven') pl = 0;
+        if(result === 'win') pl = Math.abs(pl);
+
+        const key = `${currentDay.month}-${currentDay.day}`;
+        journalData.trades[key] = { pair, riskReward: rr, result, profitLoss: pl };
+
+        localStorage.setItem('tradingJournal', JSON.stringify(journalData));
+
+        dayModal.style.display = 'none';
+        renderCalendar(currentMonth);
+      });
+
+      // delete trade
+      deleteTradeBtn.addEventListener('click', () => {
+        if(!currentDay) return;
+        const key = `${currentDay.month}-${currentDay.day}`;
+        if(journalData.trades[key]) delete journalData.trades[key];
+        localStorage.setItem('tradingJournal', JSON.stringify(journalData));
+        dayModal.style.display = 'none';
+        renderCalendar(currentMonth);
+      });
+
+      // show trade info inside modal
+      function showTradeInfo(trade){
+        const plDisplay = `${trade.profitLoss < 0 ? '-' : '+'}${Math.abs(trade.profitLoss).toFixed(2)}$`;
+        tradeInfo.innerHTML = `
+          <div><strong>Pair:</strong> ${trade.pair}</div>
+          <div><strong>Risk/Reward:</strong> ${trade.riskReward || '—'}</div>
+          <div><strong>Result:</strong> ${trade.result}</div>
+          <div><strong>P/L:</strong> <span style="color: ${trade.profitLoss < 0 ? 'var(--neon-red)' : 'var(--neon-green)'}">${plDisplay}</span></div>
+        `;
+      }
+
+      // update stats (total profit, win rate, balance after trades)
+      function updateStats(){
+        if(!journalData.setup){
+          statAccountSize.textContent = '$0';
+          statTotalProfit.textContent = '$0.00';
+          statWinRate.textContent = '0%';
+          statBalance.textContent = '$0.00';
+          return;
+        }
+
+        statAccountSize.textContent = `$${journalData.setup.accountSize.toFixed(2)}`;
+
+        let totalProfit = 0, wins = 0, trades = 0;
+        for(const k in journalData.trades){
+          const t = journalData.trades[k];
+          totalProfit += Number(t.profitLoss || 0);
+          trades++;
+          if(t.result === 'win') wins++;
+        }
+
+        statTotalProfit.textContent = `${totalProfit >= 0 ? '+' : ''}${totalProfit.toFixed(2)}$`;
+        const winRate = trades ? (wins / trades) * 100 : 0;
+        statWinRate.textContent = `${winRate.toFixed(1)}%`;
+
+        const balance = journalData.setup.accountSize + totalProfit;
+        statBalance.textContent = `$${balance.toFixed(2)}`;
+      }
+
+      // start
+      init();
+    });
+  </script>
+</body>
+</html>

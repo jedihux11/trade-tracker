@@ -1,0 +1,199 @@
+<!-- payment.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Payment — Personal Trade Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#05060b;
+      --muted:#aab4c6;
+      --neon:#00f59d;
+      --accent:#8a5cff;
+      --card: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:'Poppins',sans-serif;
+      background: linear-gradient(180deg,#03040a 0%, #05061a 100%);
+      color:#e8eef8;
+      min-height:100vh;
+      margin:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+    }
+    .wrap{
+      max-width:900px;
+      width:100%;
+    }
+    .left{
+      background:var(--card);
+      padding:28px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 12px 40px rgba(138,92,255,0.06);
+    }
+    h1{font-size:20px;margin-bottom:12px}
+    p{color:var(--muted);line-height:1.5}
+    label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+    select, input{
+      width:100%;padding:10px;border-radius:8px;
+      border:1px solid rgba(255,255,255,0.04);
+      background:#0c0d14;color:inherit;margin-top:6px;
+    }
+    .note{
+      background:#071018;padding:12px;border-radius:8px;
+      border:1px dashed rgba(255,255,255,0.03);
+      color:var(--muted);margin-top:12px
+    }
+    .tele{background:linear-gradient(90deg,var(--neon),#00d4ff);
+      -webkit-background-clip:text;color:transparent;font-weight:700}
+    .cta{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{padding:10px 14px;border-radius:10px;
+      border:2px solid rgba(255,255,255,0.04);
+      background:transparent;color:var(--muted);cursor:pointer}
+    .btn.primary{background:var(--neon);color:#021018;border:none;
+      font-weight:700;box-shadow:0 8px 30px rgba(0,245,157,0.08)}
+    .small{font-size:13px;color:var(--muted)}
+    .pending-list{margin-top:12px}
+    .pending-item{padding:10px;border-radius:8px;background:rgba(255,255,255,0.01);
+      border:1px solid rgba(255,255,255,0.02);margin-top:8px}
+    .muted{color:var(--muted)}
+    .center{display:flex;align-items:center;gap:10px}
+    .logo{font-weight:700;color:var(--accent);font-size:18px}
+    .hint{font-size:13px;color:var(--muted);margin-top:8px}
+    a.tele-link{color:var(--neon);text-decoration:none;font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- LEFT: Payment form -->
+    <div class="left">
+      <div class="center">
+        <div class="logo">Personal Trade Tracker — Payment</div>
+      </div>
+
+      <h1>Choose payment method</h1>
+      <p class="muted">Select Telebirr (manual verification) or CBE (not available right now).</p>
+
+      <label for="method">Payment method</label>
+      <select id="method">
+        <option value="telebirr">Telebirr (Manual verification)</option>
+        <option value="cbe">CBE — Not available</option>
+      </select>
+
+      <div id="tele-section" style="margin-top:14px">
+        <div class="note">
+          <strong class="tele">Telebirr — Manual verification</strong>
+          <p class="small" style="margin-top:8px">
+            Deposit the amount to <strong>Telebirr number: 0946419482</strong>.<br>
+            After depositing, <strong>send the transaction code and your telebirr number</strong> via Telegram to 
+            <a class="tele-link" href="https://t.me/f3xiwhit" target="_blank">@f3xiwhit</a>.<br>
+            After verification you will receive a login & password (sent on Telegram).
+          </p>
+        </div>
+
+        <label for="fullName">Full name</label>
+        <input id="fullName" placeholder="Your full name">
+
+        <label for="tel">Phone number used for Telebirr</label>
+        <input id="tel" placeholder="e.g. 09XXXXXXXX">
+
+        <label for="amount">Amount deposited (100 ETB)</label>
+        <input id="amount" type="number" placeholder="Amount">
+
+        <label for="tx">Transaction code (from Telebirr)</label>
+        <input id="tx" placeholder="Transaction code">
+
+        <div class="cta">
+          <button id="submitPayment" class="btn primary">Submit Payment Info</button>
+          <button id="clearPending" class="btn">Clear Pending</button>
+        </div>
+
+        <div class="hint">After submit: please also message <strong>@f3xiwhit</strong> on Telegram with your transaction code for faster verification.</div>
+
+        <div class="pending-list" id="pendingList"></div>
+      </div>
+
+      <div id="cbe-section" style="display:none;margin-top:12px">
+        <div class="note">
+          <strong class="muted">CBE payment</strong>
+          <p class="small" style="margin-top:8px">CBE payment is currently not available. Choose Telebirr for now.</p>
+        </div>
+      </div>
+
+      <p class="muted" style="margin-top:18px">After verification you will receive login credentials — use them on the login page.</p>
+
+      <!-- Get Started button -->
+      <div style="margin-top:20px;text-align:center">
+        <a href="login.html" class="btn primary">Get Started →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple demo: store pending payments in localStorage
+    const methodEl = document.getElementById('method');
+    const teleSection = document.getElementById('tele-section');
+    const cbeSection = document.getElementById('cbe-section');
+    const submitBtn = document.getElementById('submitPayment');
+    const pendingList = document.getElementById('pendingList');
+    const clearPending = document.getElementById('clearPending');
+
+    methodEl.addEventListener('change', () => {
+      if (methodEl.value === 'telebirr') { teleSection.style.display = ''; cbeSection.style.display = 'none'; }
+      else { teleSection.style.display = 'none'; cbeSection.style.display = ''; }
+    });
+
+    function loadPending() {
+      const raw = localStorage.getItem('pendingPayments');
+      let arr = raw ? JSON.parse(raw) : [];
+      pendingList.innerHTML = '';
+      if (!arr.length) { pendingList.innerHTML = '<div class="muted" style="margin-top:8px">No pending payments</div>'; return; }
+      arr.slice().reverse().forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'pending-item';
+        el.innerHTML = `<strong>${item.name}</strong> — ${item.amount}ETB<div class="small muted">Phone: ${item.phone} · Tx: ${item.tx}</div>`;
+        pendingList.appendChild(el);
+      });
+    }
+
+    function savePending(item) {
+      const raw = localStorage.getItem('pendingPayments');
+      const arr = raw ? JSON.parse(raw) : [];
+      arr.push(item);
+      localStorage.setItem('pendingPayments', JSON.stringify(arr));
+      loadPending();
+    }
+
+    submitBtn.addEventListener('click', () => {
+      const name = document.getElementById('fullName').value.trim();
+      const phone = document.getElementById('tel').value.trim();
+      const amount = document.getElementById('amount').value.trim();
+      const tx = document.getElementById('tx').value.trim();
+      if(!name || !phone || !amount || !tx) { alert('Please fill all fields'); return; }
+      const item = { name, phone, amount: Number(amount), tx, created: new Date().toISOString() };
+      savePending(item);
+      alert('Payment info saved locally. Please message @f3xiwhit on Telegram with your TELEBIRR number and transaction code for verification.');
+      // clear form
+      document.getElementById('fullName').value='';
+      document.getElementById('tel').value='';
+      document.getElementById('amount').value='';
+      document.getElementById('tx').value='';
+    });
+
+    clearPending.addEventListener('click', () => {
+      if (!confirm('Clear all pending payment records from this browser?')) return;
+      localStorage.removeItem('pendingPayments');
+      loadPending();
+    });
+
+    // init
+    loadPending();
+  </script>
+</body>
+</html>

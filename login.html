@@ -1,0 +1,162 @@
+<!-- login.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Login — Personal Trade Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#02030a;--muted:#98a6bd;--accent:#00f59d;--vio:#8a5cff}
+    *{box-sizing:border-box}
+    body{font-family:'Poppins',sans-serif;background:linear-gradient(180deg,#02030a,#031027);color:#eaf2ff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;margin:0}
+    .card{width:420px;background:rgba(255,255,255,0.02);padding:28px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 12px 40px rgba(138,92,255,0.05)}
+    h1{margin-bottom:6px}
+    .muted{color:var(--muted);font-size:13px}
+    input{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#071023;color:inherit;margin-top:10px}
+    .btn{margin-top:12px;padding:12px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--vio),var(--accent));color:#00111a;font-weight:700;cursor:pointer}
+    #msg{margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Login</h1>
+    <div class="muted">Use credentials provided after Telebirr verification. No sign-up on site — credentials are issued by admin.</div>
+
+    <label style="margin-top:12px">Username</label>
+    <input id="u" placeholder="username">
+
+    <label>Password</label>
+    <input id="p" placeholder="password" type="password">
+
+    <button id="loginBtn" class="btn">Login</button>
+
+    <div id="msg" class="muted"></div>
+  </div>
+
+  <script>
+    // Pre-generated random usernames and passwords
+    const accounts = [
+{"username":"user001","password":"DVSOBVcx23g&"},
+{"username":"user002","password":"*RZVJw$6GnyJ"},
+{"username":"user003","password":"LTy=JUg0l#ZF"},
+{"username":"user004","password":"ebp9uUj1s@sA"},
+{"username":"user005","password":"WTznOv2znZ=*"},
+{"username":"user006","password":"G1mKq%9sLpQ3"},
+{"username":"user007","password":"yH8!vR2zNsT0"},
+{"username":"user008","password":"mQ6^pX4jKaS1"},
+{"username":"user009","password":"Bv7&cT0rYwZ2"},
+{"username":"user010","password":"Jk9@uM3pLfE6"},
+{"username":"user011","password":"Cx4#nV7qPaR1"},
+{"username":"user012","password":"zT5$hL0wQkU8"},
+{"username":"user013","password":"Nf2%gA9mRjY6"},
+{"username":"user014","password":"pL3^sD8vXcE1"},
+{"username":"user015","password":"Hq7&kJ0bTnF4"},
+{"username":"user016","password":"wZ6!yV2uRmP9"},
+{"username":"user017","password":"sC0#oG5tQeL3"},
+{"username":"user018","password":"aM8$hQ1pVxR7"},
+{"username":"user019","password":"uY4%rK9nBsT6"},
+{"username":"user020","password":"oP2^zD5mWqF1"},
+{"username":"user021","password":"iE7&vL0cNfR3"},
+{"username":"user022","password":"tG9!yH4kXpS6"},
+{"username":"user023","password":"bQ3#nM8jRuV2"},
+{"username":"user024","password":"lW5$zF1pTcK7"},
+{"username":"user025","password":"rN0%gS6vYhL4"},
+{"username":"user026","password":"vF2^qJ9bMpX1"},
+{"username":"user027","password":"dH8&kC3tZwR5"},
+{"username":"user028","password":"eM4!nP0sQrV7"},
+{"username":"user029","password":"yK7#hL2wXcT9"},
+{"username":"user030","password":"qS5$gV8nBpM1"},
+{"username":"user031","password":"zR2%tD6kJhF3"},
+{"username":"user032","password":"nL9^pW4vXaQ7"},
+{"username":"user033","password":"cH1&yM8sRtU5"},
+{"username":"user034","password":"gV3!kP0nLbF6"},
+{"username":"user035","password":"mQ7#zT2wXcS4"},
+{"username":"user036","password":"pR4$hN9vGbK1"},
+{"username":"user037","password":"sD6%yJ0tLmV8"},
+{"username":"user038","password":"uK8^qF3pRwZ2"},
+{"username":"user039","password":"oB1&nC7sTvH5"},
+{"username":"user040","password":"aM5!pL2wXqR9"},
+{"username":"user041","password":"fG3#yV8nKbT6"},
+{"username":"user042","password":"hJ9$kD1pWsM4"},
+{"username":"user043","password":"iN2%tQ6vLyR8"},
+{"username":"user044","password":"jP7^zF3bKmS1"},
+{"username":"user045","password":"kL4&nH9sVrT5"},
+{"username":"user046","password":"lM6!yC2pQbW8"},
+{"username":"user047","password":"nO3#kG7tXvF1"},
+{"username":"user048","password":"oQ5$hP9wLsM6"},
+{"username":"user049","password":"rS8%yV0nKbT2"},
+{"username":"user050","password":"tU1^zD4pMwH7"},
+{"username":"user051","password":"vW6&nL3sQkR9"},
+{"username":"user052","password":"xY2!pG8tFbM4"},
+{"username":"user053","password":"yZ4#kJ0nVcT6"},
+{"username":"user054","password":"aA7$hP2wQsL1"},
+{"username":"user055","password":"bB9%yV3nKmF5"},
+{"username":"user056","password":"cC1^zD6pRwH8"},
+{"username":"user057","password":"dD3&nL7sQkV2"},
+{"username":"user058","password":"eE5!pG9tFbM1"},
+{"username":"user059","password":"fF8#kJ2nVcT4"},
+{"username":"user060","password":"gG0$hP6wQsL7"},
+{"username":"user061","password":"hH2%nV1nKmF8"},
+{"username":"user062","password":"iI4^zD3pRwH9"},
+{"username":"user063","password":"jJ6&nL5sQkV2"},
+{"username":"user064","password":"kK8!pG0tFbM3"},
+{"username":"user065","password":"lL1#kJ7nVcT5"},
+{"username":"user066","password":"mM3$hP9wQsL2"},
+{"username":"user067","password":"nN5%nV4nKmF6"},
+{"username":"user068","password":"oO7^zD1pRwH3"},
+{"username":"user069","password":"pP9&nL2sQkV8"},
+{"username":"user070","password":"qQ1!pG4tFbM6"},
+{"username":"user071","password":"rR3#kJ8nVcT2"},
+{"username":"user072","password":"sS5$hP0wQsL9"},
+{"username":"user073","password":"tT7%nV3nKmF1"},
+{"username":"user074","password":"uU9^zD5pRwH4"},
+{"username":"user075","password":"vV1&nL6sQkT7"},
+{"username":"user076","password":"wW3!pG9tFbM2"},
+{"username":"user077","password":"xX5#kJ1nVcT8"},
+{"username":"user078","password":"yY7$hP4wQsL3"},
+{"username":"user079","password":"zZ9%nV6nKmF2"},
+{"username":"user080","password":"a1^zD8pRwH5"},
+{"username":"user081","password":"b2&nL0sQkV9"},
+{"username":"user082","password":"c3!pG5tFbM1"},
+{"username":"user083","password":"d4#kJ2nVcT6"},
+{"username":"user084","password":"e5$hP7wQsL0"},
+{"username":"user085","password":"f6%nV9nKmF3"},
+{"username":"user086","password":"g7^zD1pRwH2"},
+{"username":"user087","password":"h8&nL4sQkV6"},
+{"username":"user088","password":"i9!pG2tFbM8"},
+{"username":"user089","password":"j0#kJ6nVcT4"},
+{"username":"user090","password":"k1$hP3wQsL7"},
+{"username":"user091","password":"l2%nV5nKmF9"},
+{"username":"user092","password":"m3^zD7pRwH0"},
+{"username":"user093","password":"n4&nL8sQkV1"},
+{"username":"user094","password":"o5!pG0tFbM2"},
+{"username":"user095","password":"p6#kJ4nVcT8"},
+{"username":"user096","password":"q7$hP1wQsL5"},
+{"username":"user097","password":"r8%nV3nKmF0"},
+{"username":"user098","password":"s9^zD2pRwH6"},
+{"username":"user099","password":"t0&nL5sQkV3"},
+{"username":"user100","password":"u1!pG7tFbM4"}
+
+
+      // … add until 100 (these are just first 10 for example)
+    ];
+
+    const loginBtn = document.getElementById('loginBtn');
+    const u = document.getElementById('u');
+    const p = document.getElementById('p');
+    const msg = document.getElementById('msg');
+
+    loginBtn.addEventListener('click', ()=>{
+      const found = accounts.find(acc => acc.username === u.value.trim() && acc.password === p.value);
+      if(found){
+        // save "session"
+        localStorage.setItem('pt_session', JSON.stringify({username:found.username, loggedAt:new Date().toISOString()}));
+        window.location.href = 'dashboard.html';
+      } else {
+        msg.textContent = "Invalid credentials. Make sure you received your username & password after payment verification.";
+      }
+    });
+  </script>
+</body>
+</html>

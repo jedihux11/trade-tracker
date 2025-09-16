@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Trade Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #000;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Background grid */
+    .grid-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px),
+                  linear-gradient(180deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: -1;
+      transition: background-position 0.2s ease;
+    }
+
+    header {
+      padding: 20px;
+      font-weight: 700;
+      font-size: 20px;
+      color: #8a5cff; /* Neon purple */
+    }
+
+    .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 50px;
+      min-height: calc(100vh - 80px);
+    }
+
+    .text-section {
+      flex: 1;
+      max-width: 50%;
+    }
+
+    .text-section h1 {
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #8a5cff, #00f59d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .text-section p {
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+      color: #ccc;
+    }
+
+    /* Get Started Button */
+    .btn {
+      position: relative;
+      display: inline-block;
+      margin-top: 20px;
+      padding: 14px 28px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #00f59d;
+      border: 2px solid #00f59d;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+      transition: color 0.3s, box-shadow 0.3s;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: var(--y, 50%);
+      left: var(--x, 50%);
+      transform: translate(-50%, -50%);
+      width: 0;
+      height: 0;
+      background: radial-gradient(circle, rgba(0,245,157,0.6) 0%, transparent 80%);
+      border-radius: 50%;
+      transition: width 0.3s, height 0.3s;
+      z-index: 0;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn:hover {
+      color: #000;
+      box-shadow: 0 0 20px #00f59d, 0 0 40px #00f59d;
+      background-color: #00f59d;
+    }
+
+    .image-section {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .image-section img {
+      max-width: 90%;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(138,92,255,0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg" id="grid"></div>
+
+  <header>
+    Personal Trade Tracker
+  </header>
+
+  <div class="container">
+    <div class="text-section">
+      <h1>Track Every Trade. Improve Every Day.</h1>
+      <p>✔ Log your trades quickly and clearly.</p>
+      <p>✔ Review performance month by month.</p>
+      <p>✔ Spot your strengths and weaknesses.</p>
+      <p>✔ Build consistency with data-driven insights.</p>
+
+      <!-- Get Started Button -->
+      <button class="btn" id="getStarted"><span>Get Started</span></button>
+    </div>
+
+    <div class="image-section">
+      <!-- Replace with your image -->
+      <img src="1.png" alt="Person trading and journaling">
+    </div>
+  </div>
+
+  <script>
+    // Glow grid follows mouse
+    const grid = document.getElementById("grid");
+    document.addEventListener("mousemove", (e) => {
+      const x = e.clientX / 20;
+      const y = e.clientY / 20;
+      grid.style.backgroundPosition = `${x}px ${y}px`;
+    });
+
+    // Neon green glow follows mouse inside button
+    const btn = document.querySelector(".btn");
+    btn.addEventListener("mousemove", (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      btn.style.setProperty("--x", `${x}px`);
+      btn.style.setProperty("--y", `${y}px`);
+    });
+
+    // Redirect Get Started button to payment.html
+    document.getElementById("getStarted").addEventListener("click", () => {
+      window.location.href = "payment.html";
+    });
+  </script>
+</body>
+</html>
